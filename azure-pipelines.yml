@@ -1,10 +1,10 @@
 trigger:
-  tags: 
+  branches:
+    exclude:
+    - '*'
+  tags:
     include:
     - v*
-  branches:
-      include:
-      - master
 pr:
 - master
 
