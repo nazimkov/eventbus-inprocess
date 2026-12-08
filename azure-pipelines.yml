@@ -73,7 +73,7 @@ steps:
     nobuild: true
   condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))
 
-- task: DotNetCoreCLI@2
+- task: NuGetCommand@2
   displayName: 'Publish package to NuGet.org'
   inputs:
     command: 'push'
