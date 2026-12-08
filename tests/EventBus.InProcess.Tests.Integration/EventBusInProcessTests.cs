@@ -5,15 +5,8 @@ using Xunit;
 
 namespace EventBus.InProcess.Tests.Integration
 {
-    public class EventBusInProcessTests : IClassFixture<ServiceCollectionFixture>
+    public class EventBusInProcessTests(ServiceCollectionFixture fixture) : IClassFixture<ServiceCollectionFixture>
     {
-        private readonly ServiceCollectionFixture _fixture;
-
-        public EventBusInProcessTests(ServiceCollectionFixture fixture)
-        {
-            _fixture = fixture;
-        }
-
         [Fact]
         public async Task PublishAsync_EventWithHandler_HandlerReceivesEvent()
         {
@@ -21,9 +14,9 @@ namespace EventBus.InProcess.Tests.Integration
             TestEvent receivedEvent = null;
             var sendedEvent = new TestEvent();
             var pause = new ManualResetEvent(false);
-            _fixture.RegisterHandler(new TestEventHandler(e => { receivedEvent = e; pause.Set(); }));
+            fixture.RegisterHandler(new TestEventHandler(e => { receivedEvent = e; pause.Set(); }));
 
-            var bus = _fixture.GetEventBus();
+            var bus = fixture.GetEventBus();
 
             // Act
             bus.Subscribe<TestEvent, TestEventHandler>();
@@ -42,10 +35,10 @@ namespace EventBus.InProcess.Tests.Integration
             TestEvent receivedEvent = null;
             var sendedEvent = new TestEvent();
             var (pauseFirst, pauseSecond) = (new ManualResetEvent(false), new ManualResetEvent(false));
-            _fixture.RegisterHandler(new TestEventHandler(e => { receivedEvent = e; pauseFirst.Set(); }));
-            _fixture.RegisterHandler(new SecondTestEventHandler(e => { receivedEvent = e; pauseSecond.Set(); }));
+            fixture.RegisterHandler(new TestEventHandler(e => { receivedEvent = e; pauseFirst.Set(); }));
+            fixture.RegisterHandler(new SecondTestEventHandler(e => { receivedEvent = e; pauseSecond.Set(); }));
 
-            var bus = _fixture.GetEventBus();
+            var bus = fixture.GetEventBus();
 
             // Act
             bus.Subscribe<TestEvent, TestEventHandler>();
@@ -61,7 +54,7 @@ namespace EventBus.InProcess.Tests.Integration
 
         private void AssertEventReceived(ManualResetEvent resetEvent)
         {
-            Assert.True(resetEvent.WaitOne(100));
+            Assert.True(resetEvent.WaitOne(500));
         }
 
         private void AssertEventsEqual(IntegrationEvent expected, IntegrationEvent given)

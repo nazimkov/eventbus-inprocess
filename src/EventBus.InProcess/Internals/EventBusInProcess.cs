@@ -9,26 +9,18 @@ using System.Threading.Tasks;
 
 namespace EventBus.InProcess.Internals
 {
-    internal class EventBusInProcess : IEventBus
+    internal class EventBusInProcess(
+        IEventBusSubscriptionManager subsManager,
+        IChanneslManager channelManager,
+        IServiceScopeFactory scopeFactory) : IEventBus
     {
-        private readonly IEventBusSubscriptionManager _subsManager;
-        private readonly IChanneslManager _channelManager;
-        private readonly IServiceScopeFactory _scopeFactory;
-        private readonly CancellationTokenSource _cts;
-
-        public EventBusInProcess(
-            IEventBusSubscriptionManager subsManager,
-            IChanneslManager channelManager,
-            IServiceScopeFactory scopeFactory)
-        {
-            _subsManager = subsManager ??
+        private readonly IEventBusSubscriptionManager _subsManager = subsManager ??
                 throw new ArgumentNullException(nameof(subsManager));
-            _channelManager = channelManager ??
+        private readonly IChanneslManager _channelManager = channelManager ??
                 throw new ArgumentNullException(nameof(subsManager));
-            _scopeFactory = scopeFactory ??
+        private readonly IServiceScopeFactory _scopeFactory = scopeFactory ??
                 throw new ArgumentNullException(nameof(scopeFactory));
-            _cts = new CancellationTokenSource();
-        }
+        private readonly CancellationTokenSource _cts = new();
 
         public void Publish<T>(T @event) where T : IntegrationEvent
         {

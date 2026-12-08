@@ -10,10 +10,7 @@ namespace EventBus.InProcess.Internals
 
         public event EventHandler<EventRemovedArgs> OnEventRemoved;
 
-        public InMemorySubscriptionManager()
-        {
-            _handlers = new Dictionary<Type, List<Type>>();
-        }
+        public InMemorySubscriptionManager() => _handlers = [];
 
         public void AddSubscription<T, TH>()
             where T : IntegrationEvent
@@ -23,7 +20,7 @@ namespace EventBus.InProcess.Internals
             var handlerType = typeof(TH);
             if (!HasSubscriptionsForEvent(eventType))
             {
-                _handlers.Add(eventType, new List<Type>());
+                _handlers.Add(eventType, []);
             }
 
             if (_handlers[eventType].Any(h => h == handlerType))

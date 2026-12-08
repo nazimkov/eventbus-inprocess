@@ -11,10 +11,7 @@ namespace EventBus.InProcess.Tests
         private readonly ThreadChanelsManager _channelsManager;
         private readonly Func<ChannelMessage, ValueTask> _dummyReceiver = _ => new ValueTask();
 
-        public ThreadChanelsManagerTests()
-        {
-            _channelsManager = new ThreadChanelsManager();
-        }
+        public ThreadChanelsManagerTests() => _channelsManager = new ThreadChanelsManager();
 
         [Fact]
         public async Task CreateAsync_NewMessageType_CreatesAndReturnsNewChannelOfMessageType()

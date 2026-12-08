@@ -9,10 +9,7 @@ namespace EventBus.InProcess.Tests
     {
         private readonly InMemorySubscriptionManager _manager;
 
-        public InMemorySubscriptionManagerTests()
-        {
-            _manager = new InMemorySubscriptionManager();
-        }
+        public InMemorySubscriptionManagerTests() => _manager = new InMemorySubscriptionManager();
 
         [Fact]
         public void IsEmpty_NewManagerInstance_HandlersIsEmpty()

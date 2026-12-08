@@ -1,6 +1,5 @@
 ﻿using EventBus.InProcess.Benchmark.Events;
 using EventBus.InProcess.Benchmark.Handlers;
-using EventBus.InProcess.Internals;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 

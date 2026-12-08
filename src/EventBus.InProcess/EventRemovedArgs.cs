@@ -2,13 +2,8 @@
 
 namespace EventBus.InProcess
 {
-    public class EventRemovedArgs : EventArgs
+    public class EventRemovedArgs(Type @event) : EventArgs
     {
-        public EventRemovedArgs(Type @event)
-        {
-            Event = @event;
-        }
-
-        public Type Event { get; }
+        public Type Event { get; } = @event;
     }
 }
