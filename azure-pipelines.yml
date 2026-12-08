@@ -54,28 +54,37 @@ steps:
     codeCoverageTool: Cobertura
   condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
 
+- script: |
+    packageVersion="${BUILD_SOURCEBRANCH#refs/tags/v}"
+    if [ "$packageVersion" = "$BUILD_SOURCEBRANCH" ] || [ -z "$packageVersion" ]; then
+      echo "Expected a release tag in the form v<version>."
+      exit 1
+    fi
+    echo "##vso[task.setvariable variable=packageVersion]$packageVersion"
+  displayName: 'Get package version from release tag'
+  condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))
+
 - task: DotNetCoreCLI@2
   displayName: 'Pack'
   inputs:
     command: 'pack'
     projects: '$(project)'
-    arguments: '--configuration $(buildConfiguration) -o $(build.artifactStagingDirectory)'
+    arguments: '--configuration $(buildConfiguration) -o $(build.artifactStagingDirectory) -p:PackageVersion=$(packageVersion)'
     nobuild: true
-  condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+  condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))
 
-- task: CopyFiles@2
-  displayName: 'Copy Files'
+- task: DotNetCoreCLI@2
+  displayName: 'Publish package to NuGet.org'
   inputs:
-    SourceFolder: '$(Build.ArtifactStagingDirectory)'
-    Contents: '**/*.nupkg'
-    TargetFolder: '$(Build.ArtifactStagingDirectory)'
-  condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
-  # condition: and(succeeded(),  startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))
+    command: 'push'
+    packagesToPush: '$(Build.ArtifactStagingDirectory)/*.nupkg'
+    nuGetFeedType: 'external'
+    publishFeedCredentials: '56932a44-a80d-4e56-8945-74859bcaf7df'
+  condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))
 
 - task: PublishBuildArtifacts@1
   displayName: 'Publish Artifact'
   inputs:
     PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-  condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
-  # condition: and(succeeded(),  startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))
+  condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))
 
