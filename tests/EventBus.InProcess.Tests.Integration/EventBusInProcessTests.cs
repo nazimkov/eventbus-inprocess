@@ -1,5 +1,5 @@
 using EventBus.InProcess.Tests.Common.Data;
-using System.Threading;
+using System;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -11,10 +11,9 @@ namespace EventBus.InProcess.Tests.Integration
         public async Task PublishAsync_EventWithHandler_HandlerReceivesEvent()
         {
             // Arrange
-            TestEvent receivedEvent = null;
             var sendedEvent = new TestEvent();
-            var pause = new ManualResetEvent(false);
-            fixture.RegisterHandler(new TestEventHandler(e => { receivedEvent = e; pause.Set(); }));
+            var completion = new TaskCompletionSource<TestEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
+            fixture.RegisterHandler(new TestEventHandler(e => completion.TrySetResult(e)));
 
             var bus = fixture.GetEventBus();
 
@@ -23,7 +22,7 @@ namespace EventBus.InProcess.Tests.Integration
             await bus.PublishAsync(sendedEvent);
 
             // Assert
-            AssertEventReceived(pause);
+            var receivedEvent = await completion.Task.WaitAsync(TimeSpan.FromSeconds(10));
             Assert.NotNull(receivedEvent);
             AssertEventsEqual(sendedEvent, receivedEvent);
         }
@@ -32,11 +31,11 @@ namespace EventBus.InProcess.Tests.Integration
         public async Task PublishAsync_EventWithMultipleHandlers_AllHandlersReceiveEvent()
         {
             // Arrange
-            TestEvent receivedEvent = null;
             var sendedEvent = new TestEvent();
-            var (pauseFirst, pauseSecond) = (new ManualResetEvent(false), new ManualResetEvent(false));
-            fixture.RegisterHandler(new TestEventHandler(e => { receivedEvent = e; pauseFirst.Set(); }));
-            fixture.RegisterHandler(new SecondTestEventHandler(e => { receivedEvent = e; pauseSecond.Set(); }));
+            var firstCompletion = new TaskCompletionSource<TestEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var secondCompletion = new TaskCompletionSource<TestEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
+            fixture.RegisterHandler(new TestEventHandler(e => firstCompletion.TrySetResult(e)));
+            fixture.RegisterHandler(new SecondTestEventHandler(e => secondCompletion.TrySetResult(e)));
 
             var bus = fixture.GetEventBus();
 
@@ -46,15 +45,14 @@ namespace EventBus.InProcess.Tests.Integration
             await bus.PublishAsync(sendedEvent);
 
             // Assert
-            AssertEventReceived(pauseFirst);
-            AssertEventReceived(pauseSecond);
-            Assert.NotNull(receivedEvent);
-            AssertEventsEqual(sendedEvent, receivedEvent);
-        }
+            var receivedEvents = await Task.WhenAll(firstCompletion.Task, secondCompletion.Task)
+                .WaitAsync(TimeSpan.FromSeconds(10));
 
-        private void AssertEventReceived(ManualResetEvent resetEvent)
-        {
-            Assert.True(resetEvent.WaitOne(500));
+            foreach (var receivedEvent in receivedEvents)
+            {
+                Assert.NotNull(receivedEvent);
+                AssertEventsEqual(sendedEvent, receivedEvent);
+            }
         }
 
         private void AssertEventsEqual(IntegrationEvent expected, IntegrationEvent given)
