@@ -36,5 +36,26 @@ namespace EventBus.InProcess
 
             return services.AddEventBus();
         }
+
+        /// <summary>Registers an event bus that uses one channel for all event types.</summary>
+        public static IServiceCollection AddEventBusWithSharedChannel(this IServiceCollection services)
+        {
+            if (services == null)
+            {
+                throw new ArgumentNullException(nameof(services));
+            }
+
+            services.AddEventBus();
+            services.Replace(ServiceDescriptor.Singleton<IChanneslManager, SharedChannelsManager>());
+            return services;
+        }
+
+        /// <summary>Registers an event bus with one channel for all event types and configures that channel.</summary>
+        public static IServiceCollection AddEventBusWithSharedChannel(this IServiceCollection services, Action<IEventBusConfig> configure)
+        {
+            services.AddEventBus(configure);
+            services.Replace(ServiceDescriptor.Singleton<IChanneslManager, SharedChannelsManager>());
+            return services;
+        }
     }
 }

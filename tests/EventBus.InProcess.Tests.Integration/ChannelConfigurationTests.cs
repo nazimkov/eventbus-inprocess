@@ -87,11 +87,13 @@ namespace EventBus.InProcess.Tests.Integration
             Assert.Equal(11, handler.Events.Count);
         }
 
-        [Fact]
-        public async Task PublishAsync_FullQueue_WaitsForSpaceAndSupportsCancellation()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task PublishAsync_FullQueue_WaitsForSpaceAndSupportsCancellation(bool shared)
         {
             var handler = new BlockingHandler(3);
-            using var provider = CreateProvider(handler, config => config.ChannelCapacity = 1);
+            using var provider = CreateProvider(handler, config => config.ChannelCapacity = 1, shared);
             var bus = provider.GetRequiredService<IEventBus>();
             bus.Subscribe<TestEvent, BlockingHandler>();
             var first = new TestEvent();
@@ -147,11 +149,14 @@ namespace EventBus.InProcess.Tests.Integration
         }
 
         [Theory]
-        [InlineData(BoundedChannelFullMode.DropWrite, 1, 2)]
-        [InlineData(BoundedChannelFullMode.DropOldest, 2, 3)]
-        [InlineData(BoundedChannelFullMode.DropNewest, 1, 3)]
+        [InlineData(BoundedChannelFullMode.DropWrite, 1, 2, false)]
+        [InlineData(BoundedChannelFullMode.DropOldest, 2, 3, false)]
+        [InlineData(BoundedChannelFullMode.DropNewest, 1, 3, false)]
+        [InlineData(BoundedChannelFullMode.DropWrite, 1, 2, true)]
+        [InlineData(BoundedChannelFullMode.DropOldest, 2, 3, true)]
+        [InlineData(BoundedChannelFullMode.DropNewest, 1, 3, true)]
         public async Task PublishAsync_FullQueue_AppliesConfiguredDropMode(
-            BoundedChannelFullMode fullMode, int firstQueuedIndex, int secondQueuedIndex)
+            BoundedChannelFullMode fullMode, int firstQueuedIndex, int secondQueuedIndex, bool shared)
         {
             var handler = new BlockingHandler(3);
             using var provider = CreateProvider(handler, config =>
@@ -159,7 +164,7 @@ namespace EventBus.InProcess.Tests.Integration
                 config.ChannelCapacity = 2;
                 config.ChannelFullMode = fullMode;
                 config.AllowSynchronousContinuations = true;
-            });
+            }, shared);
             var bus = provider.GetRequiredService<IEventBus>();
             bus.Subscribe<TestEvent, BlockingHandler>();
             var events = new[] { new TestEvent(), new TestEvent(), new TestEvent(), new TestEvent() };
@@ -176,11 +181,13 @@ namespace EventBus.InProcess.Tests.Integration
             Assert.Equal(new[] { events[0], events[firstQueuedIndex], events[secondQueuedIndex] }, handler.Events);
         }
 
-        [Fact]
-        public async Task PublishAsync_FullQueue_DisposingProviderReleasesWaitingPublisher()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task PublishAsync_FullQueue_DisposingProviderReleasesWaitingPublisher(bool shared)
         {
             var handler = new BlockingHandler(3);
-            using var provider = CreateProvider(handler, config => config.ChannelCapacity = 1);
+            using var provider = CreateProvider(handler, config => config.ChannelCapacity = 1, shared);
             var bus = provider.GetRequiredService<IEventBus>();
             bus.Subscribe<TestEvent, BlockingHandler>();
             await bus.PublishAsync(new TestEvent());
@@ -195,10 +202,17 @@ namespace EventBus.InProcess.Tests.Integration
                 waitingPublish.WaitAsync(TimeSpan.FromSeconds(10)));
         }
 
-        private static ServiceProvider CreateProvider(BlockingHandler handler, Action<IEventBusConfig> configure)
+        private static ServiceProvider CreateProvider(BlockingHandler handler, Action<IEventBusConfig> configure, bool shared = false)
         {
             var services = new ServiceCollection();
-            services.AddEventBus(configure);
+            if (shared)
+            {
+                services.AddEventBusWithSharedChannel(configure);
+            }
+            else
+            {
+                services.AddEventBus(configure);
+            }
             services.AddScoped(_ => handler);
             return services.BuildServiceProvider();
         }

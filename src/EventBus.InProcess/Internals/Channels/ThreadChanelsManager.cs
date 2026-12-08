@@ -46,7 +46,6 @@ namespace EventBus.InProcess.Internals.Channels
 
             var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _internalCts.Token);
 
-            // TODO Consider to move from Task per Channel to one Channel for all events
             await Task.Factory.StartNew(async () =>
             {
                 try

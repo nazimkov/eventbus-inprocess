@@ -4,7 +4,7 @@ namespace EventBus.InProcess
 {
     public interface IEventBusConfig
     {
-        /// <summary>Gets or sets the capacity of each event type's queue. Null creates an unbounded queue.</summary>
+        /// <summary>Gets or sets each queue's capacity. Null creates an unbounded queue.</summary>
         int? ChannelCapacity { get; set; }
 
         /// <summary>Gets or sets the behavior when a bounded queue is full. Defaults to Wait.</summary>

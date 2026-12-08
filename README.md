@@ -72,7 +72,15 @@ services.AddEventBus(config =>
 
 `ChannelCapacity` applies to each event type and must be positive; leaving it `null` uses unbounded queues. `ChannelFullMode` applies only to bounded queues and defaults to `Wait`: `PublishAsync` waits for space and supports cancellation, while `Publish` blocks until space is available. Avoid waiting for space from a handler publishing to its own full queue, since that handler must return before the queue can drain. The other modes (`DropWrite`, `DropOldest`, and `DropNewest`) discard events when the queue is full.
 
-`AllowSynchronousContinuations` defaults to `false`. Enabling it lets channel operations run continuations inline, which may run handler code on the publishing thread. Configure these settings before subscribing; changes do not affect existing channels. The settings are registered as `IEventBusConfig` in dependency injection, and a custom implementation can also be registered before calling `AddEventBus()`.
+`AllowSynchronousContinuations` defaults to `false`. Enabling it lets channel operations run continuations inline, which may run handler code on the publishing thread. Configure these settings before resolving the bus; changes do not affect existing channels. The settings are registered as `IEventBusConfig` in dependency injection, and a custom implementation can also be registered before calling `AddEventBus()`.
+
+To process all event types through one shared channel, use `AddEventBusWithSharedChannel()` instead of `AddEventBus()`. It also accepts a configuration callback:
+
+```csharp
+services.AddEventBusWithSharedChannel(config => config.ChannelCapacity = 1000);
+```
+
+The shared channel processes events sequentially across types, in the order they enter the queue. Its capacity and full mode apply to the entire queue, so one event type can delay or displace another. Event instances stay in memory and do not need JSON serialization. With a bounded queue in `Wait` mode, a handler must not wait to publish into the same full shared queue. An unhandled handler exception stops the shared channel and prevents further delivery for every event type. The parameterless overload also supports a pre-registered `IEventBusConfig`.
 
 ## Projects
 
