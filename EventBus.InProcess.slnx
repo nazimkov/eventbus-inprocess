@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Tests/">
+    <Project Path="tests/EventBus.InProcess.Tests.Common/EventBus.InProcess.Tests.Common.csproj" />
+    <Project Path="tests/EventBus.InProcess.Tests.Integration/EventBus.InProcess.Tests.Integration.csproj" />
+    <Project Path="tests/EventBus.InProcess.Tests/EventBus.InProcess.Tests.csproj" />
+  </Folder>
+  <Project Path="src/EventBus.InProcess/EventBus.InProcess.csproj" />
+  <Project Path="tests/EventBus.InProcess.Benckmark/EventBus.InProcess.Benckmark.csproj" />
+</Solution>

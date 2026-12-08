@@ -7,13 +7,13 @@
 - `tests/EventBus.InProcess.Tests.Integration/` contains integration tests using dependency injection.
 - `tests/EventBus.InProcess.Tests.Common/` contains shared test events and handlers.
 - `tests/EventBus.InProcess.Benckmark/` contains benchmarks; preserve the existing directory and project names unless renaming is part of the task.
-- `EventBus.InProcess.sln` is the solution entry point.
+- `EventBus.InProcess.slnx` is the solution entry point.
 
 ## Build and test
 
-- Build the solution with `dotnet build EventBus.InProcess.sln --configuration Release`.
-- Run the test projects with `dotnet test EventBus.InProcess.sln --configuration Release`.
-- The library targets `netstandard2.0`; tests and benchmarks target `netcoreapp2.2`. The checked-in Azure Pipelines configuration uses .NET Core SDK `2.2.300`, so newer SDKs may require compatibility adjustments for this older solution.
+- Build the solution with `dotnet build EventBus.InProcess.slnx --configuration Release`.
+- Run the test projects with `dotnet test EventBus.InProcess.slnx --configuration Release`.
+- The library targets `netstandard2.0`; tests and benchmarks target `net11.0`. The Azure Pipelines configuration uses the .NET 11 SDK.
 
 ## Change guidance
 

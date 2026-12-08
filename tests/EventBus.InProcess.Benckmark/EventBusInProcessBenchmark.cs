@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace EventBus.InProcess.Benchmark
 {
-    [SimpleJob(RunStrategy.Monitoring, launchCount: 3, warmupCount: 5, targetCount: 50)]
+    [SimpleJob(RunStrategy.Monitoring, launchCount: 3, warmupCount: 5, iterationCount: 50)]
     [RPlotExporter, RankColumn]
-    public sealed class EventBusInProcessBenchmark
+    public class EventBusInProcessBenchmark
     {
         private EventRecorder _eventRecorder;
         private Task[] _pulishTasks;
