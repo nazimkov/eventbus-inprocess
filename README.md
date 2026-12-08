@@ -53,7 +53,26 @@ Console.ReadLine(); // Keep the provider alive while queued events are processed
 
 `Publish` and `PublishAsync` enqueue an event; they do not wait for its handlers to finish. Subscribe at least one handler for an event type before publishing that type. Register each handler by its concrete type, since the bus resolves that type from a new dependency injection scope for each event. Multiple handlers can subscribe to the same event type; `Unsubscribe<TEvent, THandler>()` removes a subscription. Disposing the bus or its service provider cancels processing, so applications should manage their lifetime accordingly.
 
-Each event type has an unbounded in-memory channel. Events for a type are read and its handlers invoked sequentially; different event types can be processed concurrently. Delivery is not durable and there is no built-in retry or completion acknowledgement.
+Each event type has an unbounded in-memory channel by default. Events for a type are read and its handlers invoked sequentially; different event types can be processed concurrently. Delivery is not durable and there is no built-in retry or completion acknowledgement.
+
+## Channel configuration
+
+Configure the queues when registering the bus:
+
+```csharp
+using System.Threading.Channels;
+
+services.AddEventBus(config =>
+{
+    config.ChannelCapacity = 1000;
+    config.ChannelFullMode = BoundedChannelFullMode.Wait;
+    config.AllowSynchronousContinuations = false;
+});
+```
+
+`ChannelCapacity` applies to each event type and must be positive; leaving it `null` uses unbounded queues. `ChannelFullMode` applies only to bounded queues and defaults to `Wait`: `PublishAsync` waits for space and supports cancellation, while `Publish` blocks until space is available. Avoid waiting for space from a handler publishing to its own full queue, since that handler must return before the queue can drain. The other modes (`DropWrite`, `DropOldest`, and `DropNewest`) discard events when the queue is full.
+
+`AllowSynchronousContinuations` defaults to `false`. Enabling it lets channel operations run continuations inline, which may run handler code on the publishing thread. Configure these settings before subscribing; changes do not affect existing channels. The settings are registered as `IEventBusConfig` in dependency injection, and a custom implementation can also be registered before calling `AddEventBus()`.
 
 ## Projects
 

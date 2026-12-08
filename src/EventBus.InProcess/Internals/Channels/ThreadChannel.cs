@@ -14,6 +14,8 @@ namespace EventBus.InProcess.Internals.Channels
             _channel = channel ?? throw new ArgumentNullException(nameof(channel));
         }
 
+        internal void Complete() => _channel.Writer.TryComplete();
+
         public async ValueTask ReadUntilCancelledAsync(Func<T, ValueTask> receiver, CancellationToken cancellationToken)
         {
             await ReadUntilCancelledAsync(_channel.Reader, receiver, cancellationToken);

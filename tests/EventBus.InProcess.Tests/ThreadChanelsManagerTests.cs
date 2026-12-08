@@ -1,6 +1,8 @@
 ﻿using EventBus.InProcess.Internals.Channels;
+using EventBus.InProcess.Internals;
 using System;
 using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -76,6 +78,52 @@ namespace EventBus.InProcess.Tests
             // Act
             // Assert
             Assert.Throws<ArgumentException>(() => _channelsManager.Get<TheoryAttribute>());
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        public async Task CreateAsync_BoundedChannelStopped_ReleasesWaitingWriter(int stopMode)
+        {
+            using var manager = new ThreadChanelsManager(new DefaultEventBusConfig { ChannelCapacity = 1 });
+            using var cts = new CancellationTokenSource();
+            var started = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var channel = await manager.CreateAsync<ChannelMessage>(async _ =>
+            {
+                started.TrySetResult(true);
+                await release.Task;
+            }, cts.Token);
+
+            try
+            {
+                await channel.WriteAsync(new ChannelMessage(), CancellationToken.None);
+                await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                await channel.WriteAsync(new ChannelMessage(), CancellationToken.None);
+                var waitingWrite = channel.WriteAsync(new ChannelMessage(), CancellationToken.None).AsTask();
+                Assert.False(waitingWrite.IsCompleted);
+
+                switch (stopMode)
+                {
+                    case 0:
+                        manager.Dispose();
+                        break;
+                    case 1:
+                        manager.DisposeChannel<ChannelMessage>();
+                        break;
+                    case 2:
+                        cts.Cancel();
+                        break;
+                }
+
+                await Assert.ThrowsAsync<ChannelClosedException>(() =>
+                    waitingWrite.WaitAsync(TimeSpan.FromSeconds(10)));
+            }
+            finally
+            {
+                release.TrySetResult(true);
+            }
         }
 
         internal class ChannelMessage

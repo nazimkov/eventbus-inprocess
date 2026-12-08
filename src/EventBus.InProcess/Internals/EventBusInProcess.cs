@@ -25,7 +25,7 @@ namespace EventBus.InProcess.Internals
         public void Publish<T>(T @event) where T : IntegrationEvent
         {
             var channel = _channelManager.Get<T>();
-            channel.WriteAsync(@event, CancellationToken.None).GetAwaiter().GetResult();
+            channel.WriteAsync(@event, CancellationToken.None).AsTask().GetAwaiter().GetResult();
         }
 
         public async Task PublishAsync<T>(
