@@ -2,7 +2,7 @@ using EventBus.InProcess.Internals;
 using EventBus.InProcess.Internals.Channels;
 using EventBus.InProcess.Tests.Mocks;
 using Microsoft.Extensions.DependencyInjection;
-using Moq;
+using NSubstitute;
 using System;
 using System.Collections.Generic;
 using Xunit;
@@ -11,15 +11,15 @@ namespace EventBus.InProcess.Tests
 {
     public class EventBusInProcessTests
     {
-        private readonly Mock<IEventBusSubscriptionManager> _subManagerMock;
-        private readonly Mock<IChanneslManager> _channelsManagerMock;
-        private readonly Mock<IServiceScopeFactory> _scopeFactoryMock;
+        private readonly IEventBusSubscriptionManager _subManager;
+        private readonly IChanneslManager _channelsManager;
+        private readonly IServiceScopeFactory _scopeFactory;
 
         public EventBusInProcessTests()
         {
-            _subManagerMock = new Mock<IEventBusSubscriptionManager>();
-            _channelsManagerMock = new Mock<IChanneslManager>();
-            _scopeFactoryMock = ServiceScopeFactoryMock.GetMock(new Dictionary<Type, object>());
+            _subManager = Substitute.For<IEventBusSubscriptionManager>();
+            _channelsManager = Substitute.For<IChanneslManager>();
+            _scopeFactory = ServiceScopeFactorySubstitute.Create(new Dictionary<Type, object>());
         }
 
         [Theory]
@@ -38,7 +38,7 @@ namespace EventBus.InProcess.Tests
         public void Ctor_AllParametersPassed_InstanceCreated()
         {
             // Act
-            var bus = new EventBusInProcess(_subManagerMock.Object, _channelsManagerMock.Object, _scopeFactoryMock.Object);
+            var bus = new EventBusInProcess(_subManager, _channelsManager, _scopeFactory);
 
             // Assert
             Assert.NotNull(bus);
@@ -46,9 +46,9 @@ namespace EventBus.InProcess.Tests
 
         public static IEnumerable<object[]> GetCtorExceptionTestData()
         {
-            var subManagerEmpty = new Mock<IEventBusSubscriptionManager>().Object;
-            var channelManagerEmpty = new Mock<IChanneslManager>().Object;
-            var scopeFactoryEmpty = new Mock<IServiceScopeFactory>().Object;
+            var subManagerEmpty = Substitute.For<IEventBusSubscriptionManager>();
+            var channelManagerEmpty = Substitute.For<IChanneslManager>();
+            var scopeFactoryEmpty = Substitute.For<IServiceScopeFactory>();
 
             yield return new object[] { null, channelManagerEmpty, scopeFactoryEmpty };
             yield return new object[] { subManagerEmpty, null, scopeFactoryEmpty };
