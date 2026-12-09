@@ -1,6 +1,6 @@
 ﻿# EventBus in-process
 
-[![Build Status](https://dev.azure.com/tram23/github/_apis/build/status/nazimkov.eventbus-inprocess?branchName=master)](https://dev.azure.com/tram23/github/_build/latest?definitionId=1&branchName=master)
+[![Build Status](https://github.com/nazimkov/eventbus-inprocess/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/nazimkov/eventbus-inprocess/actions/workflows/ci.yml)
 
 ![EventBus in-process logo](assets/eventbus-inprocess_128x128.png)
 
@@ -104,6 +104,10 @@ To run the interactive benchmarks:
 ```sh
 dotnet run --project tests/EventBus.InProcess.Benckmark --configuration Release
 ```
+
+## Releases
+
+Push a tag in the form `v<version>` (for example, `v1.2.3`) to build, test, pack, and publish a release to NuGet.org. Package publishing uses NuGet.org trusted publishing through GitHub Actions OpenID Connect. Configure the `nazimkov/eventbus-inprocess` repository and `.github/workflows/ci.yml` as a trusted publisher in NuGet.org, and set the repository Actions secret `NUGET_USER` to the NuGet.org profile name associated with the package (not the account email).
 
 ## License
 
