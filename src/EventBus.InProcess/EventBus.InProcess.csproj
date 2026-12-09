@@ -4,7 +4,7 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Authors>Slava Nazimkov</Authors>
-    <Version>0.0.5</Version>
+    <Version>0.0.6</Version>
     <PackageReleaseNotes>Initial version</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://github.com/nazimkov/eventbus-inprocess</PackageProjectUrl>
