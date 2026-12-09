@@ -53,6 +53,23 @@ Console.ReadLine(); // Keep the provider alive while queued events are processed
 
 `Publish` and `PublishAsync` enqueue an event; they do not wait for its handlers to finish. Subscribe at least one handler for an event type before publishing that type. Register each handler by its concrete type, since the bus resolves that type from a new dependency injection scope for each event. Multiple handlers can subscribe to the same event type; `Unsubscribe<TEvent, THandler>()` removes a subscription. Disposing the bus or its service provider cancels processing, so applications should manage their lifetime accordingly.
 
+## Registering handlers with dependency injection
+
+As an alternative to registering and subscribing each handler separately, register handlers with the service collection. They are subscribed automatically when the bus is first resolved:
+
+```csharp
+services.AddEventBus();
+services.AddEventBusHandler<OrderPlaced, OrderPlacedHandler>();
+
+using var provider = services.BuildServiceProvider();
+var bus = provider.GetRequiredService<IEventBus>();
+await bus.PublishAsync(new OrderPlaced { OrderId = "123" });
+```
+
+To discover handlers instead, call `services.AddEventBusHandlersFromAssembly(typeof(OrderPlacedHandler).Assembly)`. Scanning registers public, concrete, closed handler types for each `IIntegrationEventHandler<TEvent>` they implement. Open generic handlers are not scanned. Both registration methods default to transient handlers and accept a `ServiceLifetime` argument, for example `services.AddEventBusHandler<OrderPlaced, OrderPlacedHandler>(ServiceLifetime.Scoped)`. An existing concrete handler registration, including a factory or its lifetime, is preserved. Register it before calling these methods.
+
+Repeated registration of the same event and handler pair does not create duplicate subscriptions. The bus still creates a scope per event, and `Unsubscribe<TEvent, THandler>()` and `Subscribe<TEvent, THandler>()` work with these registrations. Register all handlers before building the service provider; do not also manually subscribe an automatically registered pair unless it has first been unsubscribed. These methods work with both channel configurations and do not register the bus itself.
+
 Each event type has an unbounded in-memory channel by default. Events for a type are read and its handlers invoked sequentially; different event types can be processed concurrently. Delivery is not durable and there is no built-in retry or completion acknowledgement.
 
 ## Channel configuration
