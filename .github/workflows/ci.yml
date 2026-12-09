@@ -5,6 +5,8 @@ on:
     branches:
       - master
   push:
+    branches:
+      - master
     tags:
       - 'v*'
 
@@ -15,7 +17,7 @@ jobs:
   build-and-publish:
     runs-on: windows-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
 
     steps:
@@ -32,6 +34,13 @@ jobs:
 
       - name: Run tests with coverage
         run: dotnet test EventBus.InProcess.slnx --configuration Release --no-build /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          files: ./tests/EventBus.InProcess.Tests/coverage.cobertura.xml,./tests/EventBus.InProcess.Tests.Integration/coverage.cobertura.xml
+          use_oidc: true
+          fail_ci_if_error: false
 
       - name: Generate coverage report
         if: github.event_name != 'pull_request'
@@ -71,6 +80,13 @@ jobs:
           name: nuget-package
           path: artifacts/*.nupkg
           if-no-files-found: error
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: artifacts/*.nupkg
 
       - name: Log in to NuGet.org with trusted publishing
         if: startsWith(github.ref, 'refs/tags/v')

@@ -1,8 +1,13 @@
 ﻿# EventBus in-process
 
 [![Build Status](https://github.com/nazimkov/eventbus-inprocess/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/nazimkov/eventbus-inprocess/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/nazimkov/eventbus-inprocess/branch/master/graph/badge.svg)](https://codecov.io/gh/nazimkov/eventbus-inprocess)
+[![License](https://img.shields.io/github/license/nazimkov/eventbus-inprocess)](LICENSE)
+[![.NET Standard 2.0](https://img.shields.io/badge/.NET%20Standard-2.0-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/dotnet/standard/net-standard)
 
-![EventBus in-process logo](assets/eventbus-inprocess_128x128.png)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/nazimkov/eventbus-inprocess/master/assets/eventbus-inprocess_128x128.png" alt="EventBus in-process logo" />
+</p>
 
 EventBus.InProcess is a small in-memory publish/subscribe library for .NET applications. It uses `System.Threading.Channels` to queue events and Microsoft dependency injection to resolve their handlers. It is intended for communication within a single process; events and subscriptions are not persisted or shared across processes.
 
